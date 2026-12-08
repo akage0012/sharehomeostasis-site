@@ -15,8 +15,30 @@
   
   <!-- スタイルシート -->
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.intro{display:none !important}body.is-intro{overflow:auto}</style></noscript>
 </head>
-<body>
+<body class="is-intro">
+
+  <!-- 最初に表示するローディング＋ABOUT告知（10秒後に自動で閉じる） -->
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-inner">
+      <svg class="intro-molecule" id="introMolecule" viewBox="0 10 300 160" role="img" aria-label="揺れるホルモン分子のイラスト"></svg>
+
+      <section class="intro-notice">
+        <h2 id="introTitle">
+          <svg class="warn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 22.5 21h-21L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></svg>
+          ABOUT　当サイトおよび研究課題について
+        </h2>
+        <p class="intro-key">このサイトは架空の乙女ゲームの公式サイトです。実在するゲーム・作品ではありません。</p>
+        <p>当ウェブサイトは、情報研究および自作創作研究を目的として作成されたプロトタイプサイトです。</p>
+        <p>女性向けコンテンツにおける視覚効果・UI/UXおよびガーリーデザインの世界観表現についての研究を行っています。</p>
+        <p>サイト内に掲載されているテキスト、画像等のコンテンツは研究・参考目的のダミーデータです。</p>
+      </section>
+
+      <p class="intro-loading" aria-hidden="true">NOW LOADING<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+      <div class="intro-progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
 
   <!-- ヘッダー -->
   <header class="site-header">
@@ -41,6 +63,13 @@
       </nav>
     </div>
   </header>
+
+  <!-- 架空サイト告知ティッカー（ヘッダー直下に常時表示） -->
+  <div class="fiction-ticker" role="note" aria-label="このサイトは架空のゲームサイトです">
+    <div class="ticker-track">
+      <span>※ このサイトは研究課題として制作した架空の乙女ゲームサイトです。実在のゲーム・作品ではありません。</span><span aria-hidden="true">※ このサイトは研究課題として制作した架空の乙女ゲームサイトです。実在のゲーム・作品ではありません。</span><span aria-hidden="true">※ このサイトは研究課題として制作した架空の乙女ゲームサイトです。実在のゲーム・作品ではありません。</span>
+    </div>
+  </div>
 
   <main>
     <!-- TOP / メインビジュアル -->
@@ -116,82 +145,39 @@
       </div>
     </section>
 
-   <!-- CHARACTER -->
+    <!-- CHARACTER -->
     <section id="character" class="section">
-      <div class="container">
+      <div class="container container-wide">
         <h2 class="section-title">CHARACTER</h2>
-        
-        <!-- キャラクタースライダー（7人対応） -->
+
+        <!-- キャラ選択：顔が分かる角丸四角アイコン（紹介の上に表示） -->
         <div class="character-slider">
-          <button class="slider-arrow prev" aria-label="前へ">&lt;</button>
-          <div class="chara-thumbnails-wrapper">
-            <div class="chara-thumbnails">
-              
-              <!-- 1. ヒロイン -->
-              <a href="hiroin.html" class="chara-thumb active" data-index="0">
-                <img src="images/hiroin3.PNG" alt="ヒロイン">
-                <span class="thumb-name">ヒロイン</span>
-              </a>
-
-              <!-- 2. セロトニン -->
-              <a href="serotonin.html" class="chara-thumb" data-index="1">
-                <img src="images/serotoninAs.PNG" alt="セロトニン">
-                <span class="thumb-name">セロトニン</span>
-              </a>
-
-              <!-- 3. コルチゾール -->
-              <a href="cortisol.html" class="chara-thumb" data-index="2">
-                <img src="images/IMG_3892.jpg" alt="コルチゾール">
-                <span class="thumb-name">コルチゾール</span>
-              </a>
-
-              <!-- 4. オキシトシン -->
-              <a href="oxytocin.html" class="chara-thumb" data-index="3">
-                <img src="images/IMG_3886.JPG" alt="オキシトシン">
-                <span class="thumb-name">オキシトシン</span>
-              </a>
-
-              <!-- 5. アドレナリン -->
-              <a href="adrenaline.html" class="chara-thumb" data-index="4">
-                <img src="images/IMG_3888.jpg" alt="アドレナリン">
-                <span class="thumb-name">アドレナリン</span>
-              </a>
-
-              <!-- 6. ドーパミン -->
-              <a href="dopamine.html" class="chara-thumb" data-index="5">
-                <img src="images/IMG_3889.jpg" alt="ドーパミン">
-                <span class="thumb-name">ドーパミン</span>
-              </a>
-
-              <!-- 7. ノルアドレナリン -->
-              <a href="noradrenaline.html" class="chara-thumb" data-index="6">
-                <img src="images/IMG_3890.jpg" alt="ノルアドレナリン">
-                <span class="thumb-name">ノルアドレナリン</span>
-              </a>
-
-            </div>
+          <button type="button" class="slider-arrow prev" aria-label="前のキャラクター">&lt;</button>
+          <div class="chara-thumbnails" role="tablist" aria-label="キャラクター選択">
+            <button type="button" class="chara-thumb active" role="tab" aria-selected="true" data-index="0"><img src="images/icon1.PNG" alt=""><span class="thumb-name">ヒロイン</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="1"><img src="images/icon2.PNG" alt=""><span class="thumb-name">セロトニン</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="2"><img src="images/icon3.PNG" alt=""><span class="thumb-name">コルチゾール</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="3"><img src="images/icon4.PNG" alt=""><span class="thumb-name">オキシトシン</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="4"><img src="images/icon5.PNG" alt=""><span class="thumb-name">アドレナリン</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="5"><img src="images/icon6.PNG" alt=""><span class="thumb-name">ドーパミン</span></button>
+            <button type="button" class="chara-thumb" role="tab" aria-selected="false" data-index="6"><img src="images/icon7.PNG" alt=""><span class="thumb-name">ノルアドレナリン</span></button>
           </div>
-          <button class="slider-arrow next" aria-label="次へ">&gt;</button>
+          <button type="button" class="slider-arrow next" aria-label="次のキャラクター">&gt;</button>
         </div>
 
-        <!-- キャラクターメイン詳細（クリックすると各個別ページへリンクします） -->
-        <div class="rounded-box chara-detail">
-          <div class="chara-detail-inner">
-            <div class="chara-stand">
-              <a href="hiroin.html" id="charaLinkStand">
-                <img id="charaStandImg" src="hiroin3.PNG" alt="立ち絵イラスト">
-              </a>
-            </div>
-            <div class="chara-info">
-              <h3 id="charaName">ヒロイン</h3>
-              <p class="chara-voice-sample" id="charaVoice">「みんなが笑って過ごせるなら、私、どんなことでも頑張れるよ。」</p>
-              <p class="chara-text" id="charaDesc">
-                柔らかく心優しい大学生。自分のことよりも周囲の平和や他人の幸せを優先し、個性豊かな住人たちの痛みに寄り添いながらハウスのバランスを保とうと奮闘する。
-              </p>
-              <div class="more-btn-wrapper" style="text-align: left; margin-top: 20px;">
-                <a href="hiroin.html" id="charaDetailBtn" class="more-btn" style="display: inline-block;">詳しく見る &gt;</a>
-              </div>
-            </div>
+        <!-- メインステージ：大きな立ち絵＋プロフィール -->
+        <div class="chara-stage" id="charaStage">
+          <p class="chara-watermark" id="charaWatermark" aria-hidden="true">Heroine</p>
+          <a href="hiroin.html" class="chara-figure" id="charaLinkStand">
+            <img id="charaStandImg" src="images/hiroin3.PNG" alt="ヒロインの立ち絵">
+          </a>
+          <div class="chara-profile">
+            <p class="chara-role" id="charaRole">大学生</p>
+            <h3 class="chara-name" id="charaName">ヒロイン</h3>
+            <p class="chara-name-en" id="charaNameEn">Heroine</p>
+            <p class="chara-voice-sample" id="charaVoice">「みんなが笑って過ごせるなら、私、どんなことでも頑張れるよ。」</p>
+            <p class="chara-desc" id="charaDesc">柔らかく心優しい大学生。自分のことよりも周囲の平和や他人の幸せを優先し、個性豊かな住人たちの痛みに寄り添いながらハウスのバランスを保とうと奮闘する。</p>
+            <a href="hiroin.html" id="charaDetailBtn" class="more-btn">詳しく見る &gt;</a>
           </div>
         </div>
 
@@ -238,6 +224,8 @@
   <footer class="site-footer">
     <p>&copy; 2026 SHARE HOMEOSTASIS</p>
   </footer>
+
+  
 
   <!-- Lightbox2 JavaScript & jQuery (CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
