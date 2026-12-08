@@ -54,35 +54,137 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
-  const charaStandImg = document.getElementById('charaStandImg');
-  const charaName = document.getElementById('charaName');
-  const charaVoice = document.getElementById('charaVoice');
-  const charaDesc = document.getElementById('charaDesc');
-  const charaLinkStand = document.getElementById('charaLinkStand');
-  const charaDetailBtn = document.getElementById('charaDetailBtn');
+  // 英語名・役割ラベルを追加
+  const extra = [
+    ["Heroine", "大学生"], ["Serotonin", "安定"], ["Cortisol", "防衛"],
+    ["Oxytocin", "愛情"], ["Adrenaline", "興奮"], ["Dopamine", "報酬"], ["Noradrenaline", "集中"]
+  ];
+  charaData.forEach((d, i) => { d.en = extra[i][0]; d.role = extra[i][1]; });
 
-  thumbs.forEach((thumb) => {
-    thumb.addEventListener('click', (e) => {
-      // プレビュー切り替えのために一時的にデフォルトのページ遷移を抑止する場合は以下を有効化できますが、
-      // 今回は「押したらそのまま個別ページへ飛ぶ」仕様のため、サムネイル画像や名前以外の場所をクリックしたときのプレビュー連動として機能します。
+  const $ = (id) => document.getElementById(id);
+  const stage = $('charaStage');
+  const el = {
+    img: $('charaStandImg'), name: $('charaName'), en: $('charaNameEn'), role: $('charaRole'),
+    voice: $('charaVoice'), desc: $('charaDesc'), watermark: $('charaWatermark'),
+    stand: $('charaLinkStand'), btn: $('charaDetailBtn')
+  };
+  let current = 0;
+
+  function render(index) {
+    const d = charaData[index];
+    el.img.src = d.standImg;
+    el.img.alt = d.name + 'の立ち絵';
+    el.name.textContent = d.name;
+    el.en.textContent = d.en;
+    el.role.textContent = d.role;
+    el.watermark.textContent = d.en;
+    el.voice.textContent = d.voice;
+    el.desc.textContent = d.desc;
+    el.stand.href = d.page;
+    el.btn.href = d.page;
+    thumbs.forEach((t, i) => {
+      t.classList.toggle('active', i === index);
+      t.setAttribute('aria-selected', i === index ? 'true' : 'false');
     });
+  }
 
-    // マウスオーバーまたはクリックで下の解説を連動させる場合
-    thumb.addEventListener('mouseenter', () => {
-      thumbs.forEach(t => t.classList.remove('active'));
-      thumb.classList.add('active');
+  function select(index) {
+    if (index === current) return;
+    current = index;
+    stage.classList.add('is-switching');
+    setTimeout(() => {
+      render(index);
+      stage.classList.remove('is-switching');
+    }, 220);
+  }
 
-      const index = thumb.getAttribute('data-index');
-      if (charaData[index]) {
-        charaStandImg.src = charaData[index].standImg;
-        charaName.textContent = charaData[index].name;
-        charaVoice.textContent = charaData[index].voice;
-        charaDesc.innerHTML = charaData[index].desc;
-        charaLinkStand.href = charaData[index].page;
-        charaDetailBtn.href = charaData[index].page;
-      }
+  // クリック（タップ）で切り替え。個別ページへは「詳しく見る」/立ち絵から
+  thumbs.forEach((thumb) => {
+    thumb.addEventListener('click', () => {
+      select(Number(thumb.dataset.index));
+      thumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
   });
+
+  // ハンバーガーメニュー（SP）
+  const hamburger = $('hamburgerBtn');
+  const siteNav = $('siteNav');
+  if (hamburger && siteNav) {
+    hamburger.addEventListener('click', () => {
+      const open = siteNav.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', open);
+    });
+    siteNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => siteNav.classList.remove('active')));
+  }
+
+
+  // =========================================================
+  // イントロ（ローディング＋ABOUT告知）
+  // =========================================================
+  const INTRO_DURATION = 10000;
+  const intro = document.getElementById('intro');
+
+  if (intro) {
+    // 揺れるホルモン分子（セロトニン風の模式図）
+    const svg = document.getElementById('introMolecule');
+    const NS = 'http://www.w3.org/2000/svg';
+    const C = '#e8a9ba', N = '#8aa7d6', O = '#e59a7a';
+    const atoms = [
+      [100, 50, 9, C], [134.6, 70, 9, C], [134.6, 110, 9, C], [100, 130, 9, C], [65.4, 110, 9, C], [65.4, 70, 9, C],
+      [172, 58, 9, C], [190, 90, 12, N, 'N'], [172, 122, 9, C],
+      [204, 30, 9, C], [240, 44, 9, C], [264, 18, 12, N, 'NH₂'],
+      [30, 128, 12, O, 'OH']
+    ];
+    const bonds = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,6],[6,7],[7,8],[8,2],[6,9],[9,10],[10,11],[4,12]];
+    const bondEls = bonds.map(() => {
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('stroke', '#c99aa6'); l.setAttribute('stroke-width', '3'); l.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(l); return l;
+    });
+    const atomEls = atoms.map(([, , r, col, label]) => {
+      const g = document.createElementNS(NS, 'g');
+      const circle = document.createElementNS(NS, 'circle');
+      circle.setAttribute('r', r); circle.setAttribute('fill', col); circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', '2');
+      g.appendChild(circle);
+      if (label) {
+        const t = document.createElementNS(NS, 'text');
+        t.textContent = label; t.setAttribute('y', -r - 4); t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '11'); t.setAttribute('fill', '#8a6a72'); t.setAttribute('font-family', 'Cinzel, serif');
+        g.appendChild(t);
+      }
+      svg.appendChild(g); return g;
+    });
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf;
+    function draw(t) {
+      const pos = atoms.map(([x, y], i) => [
+        x + Math.sin(t * 0.002 + i * 1.7) * 3.5,
+        y + Math.cos(t * 0.0026 + i * 1.1) * 3.5
+      ]);
+      pos.forEach(([x, y], i) => atomEls[i].setAttribute('transform', `translate(${x} ${y})`));
+      bonds.forEach(([a, b], i) => {
+        bondEls[i].setAttribute('x1', pos[a][0]); bondEls[i].setAttribute('y1', pos[a][1]);
+        bondEls[i].setAttribute('x2', pos[b][0]); bondEls[i].setAttribute('y2', pos[b][1]);
+      });
+      if (!still) raf = requestAnimationFrame(draw);
+    }
+    draw(0);
+    if (!still) raf = requestAnimationFrame(draw);
+
+    // 10秒後にローディング画面を閉じる
+    let closed = false;
+    function closeIntro() {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      intro.classList.add('is-leaving');
+      document.body.classList.remove('is-intro');
+      setTimeout(() => { cancelAnimationFrame(raf); intro.hidden = true; intro.style.display = 'none'; }, 650);
+    }
+    intro.style.setProperty('--intro-duration', INTRO_DURATION + 'ms');
+    const timer = setTimeout(closeIntro, INTRO_DURATION);
+  }
 
   // 左右スライダーボタンのスクロール処理（7人分を横並びスクロール）
   const thumbnailContainer = document.querySelector('.chara-thumbnails');
@@ -91,10 +193,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (nextBtn && prevBtn && thumbnailContainer) {
     nextBtn.addEventListener('click', () => {
-      thumbnailContainer.scrollBy({ left: 150, behavior: 'smooth' });
+      const nextIndex = current + 1 < charaData.length ? current + 1 : 0;
+      select(nextIndex);
+      const nextThumb = thumbs[nextIndex];
+      nextThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
     prevBtn.addEventListener('click', () => {
-      thumbnailContainer.scrollBy({ left: -150, behavior: 'smooth' });
+      const prevIndex = current - 1 >= 0 ? current - 1 : charaData.length - 1;
+      select(prevIndex);
+      const prevThumb = thumbs[prevIndex];
+      prevThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
   }
 });
